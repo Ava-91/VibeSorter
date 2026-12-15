@@ -5,55 +5,25 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>VibeSorter</title>
   <style>
-    :root{color-scheme:dark;font-family:Inter,Segoe UI,system-ui,sans-serif;background:#0d0e12;color:#f4f5f7}
-    *{box-sizing:border-box}
-    body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0d0e12}
-    main{width:min(760px,calc(100% - 48px));padding:36px;border:1px solid #2b3040;border-radius:14px;background:#12151d}
-    .eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#8b96ad}
-    h1{font-size:42px;margin:8px 0}
-    p{color:#aeb3c2;line-height:1.6}
-    .actions{display:flex;gap:12px;flex-wrap:wrap;margin:28px 0}
-    button{border:1px solid #343b52;background:#1a1f2c;color:#fff;border-radius:12px;padding:12px 16px;font:inherit;cursor:pointer}
-    button.primary{background:#5968e8;border-color:#5968e8}
-    button.danger{border-color:#6f3341}
-    button:disabled{opacity:.5;cursor:wait}
-    .path{padding:12px 14px;border-radius:10px;background:#0d1017;color:#cbd0dc;word-break:break-all;min-height:42px}
-    .status{margin-top:18px;padding:14px;border:1px solid #292e3d;border-radius:12px;color:#aeb3c2;white-space:pre-wrap;min-height:72px}
-    .privacy{font-size:13px}
-    .privacy strong{color:#d8dcff}
-    .hidden{display:none}
-    main.results-open{width:calc(100% - 32px);max-width:none;margin:16px auto;padding:24px}
-    .results-shell{margin-top:22px;border-top:1px solid #292e3d;padding-top:18px}
-    .results-shell[hidden]{display:none}
-    .results-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
-    .results-frame{display:block;width:100%;height:min(68vh,900px);min-height:420px;border:1px solid #343b52;border-radius:8px;background:#0d0e12}
-    @media(max-width:640px){main.results-open{padding:16px}.results-frame{height:65vh;min-height:320px}}
+:root{color-scheme:dark;font-family:Inter,"Segoe UI",system-ui,sans-serif;background:#0b0e14;color:#e8ebf2}*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#0b0e14}main{width:min(1440px,100%);margin:0 auto;padding:34px 40px 48px}
+.app-header{display:flex;align-items:center;gap:16px;padding-bottom:28px;border-bottom:1px solid #252b38}.brand-mark{width:48px;height:48px;display:grid;place-items:center;border:1px solid #3d4964;border-radius:13px;background:#151d2c;color:#aebcff;font-weight:800;letter-spacing:-.08em}.eyebrow,.section-label,.panel-kicker{font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:#8d98ad}h1{font-size:27px;letter-spacing:-.04em;margin:3px 0}.app-header p{color:#9da7b9;line-height:1.55;margin:0;font-size:13px}.privacy-chip{margin-left:auto;border:1px solid #315444;background:#101e19;color:#a9d7bd;border-radius:999px;padding:8px 12px;font-size:12px;white-space:nowrap}
+.workspace{display:grid;grid-template-columns:340px minmax(0,1fr);gap:22px;padding-top:24px;align-items:start}.control-panel,.results-panel{border:1px solid #252b38;border-radius:16px;background:#111620}.control-panel{padding:22px;display:grid;gap:16px}.section-label{margin-bottom:-7px}.actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+button{border:1px solid #39445a;background:#1a2230;color:#e8ebf2;border-radius:9px;padding:11px 13px;font:inherit;font-size:13px;cursor:pointer;transition:background .15s,border-color .15s}button:hover:not(:disabled){background:#232e40;border-color:#667696}button.primary{background:#4657a5;border-color:#596bc0;color:#fff}button.primary:hover:not(:disabled){background:#5366bd}button.danger{border-color:#68404a;color:#e7b8c1;background:#24171c}button:disabled{opacity:.48;cursor:not-allowed}button:focus-visible{outline:2px solid #aab7ff;outline-offset:3px}
+.path{padding:12px 13px;border-radius:9px;background:#0b1018;border:1px solid #252d3b;color:#c2cad8;word-break:break-all;min-height:44px;font-size:12px;line-height:1.5}.progress-card{padding:14px;border:1px solid #293244;border-radius:11px;background:#0d131d}.progress-meta{display:flex;justify-content:space-between;gap:12px;font-size:12px;color:#b7c0d0;margin-bottom:11px}progress{width:100%;height:7px;display:block;appearance:none;border:0;border-radius:99px;overflow:hidden;background:#252d3b}progress::-webkit-progress-bar{background:#252d3b}progress::-webkit-progress-value{background:#8293ef;border-radius:99px}progress::-moz-progress-bar{background:#8293ef;border-radius:99px}
+.status{padding:13px;border:1px solid #293244;border-radius:10px;color:#b1bbcc;background:#0c1119;white-space:pre-wrap;min-height:64px;font-size:12px;line-height:1.55}.privacy{font-size:11px;color:#8994a8;line-height:1.55;margin:0}.privacy strong{color:#b7c4e7}.hidden{display:none!important}.results-panel{min-height:520px;padding:24px}.results-toolbar{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:20px}.results-toolbar h2{font-size:21px;letter-spacing:-.03em;margin:5px 0}.results-toolbar p{color:#98a3b6;font-size:13px;margin:0}.results-placeholder{min-height:390px;display:grid;place-items:center;text-align:center;border:1px dashed #30394b;border-radius:12px;padding:36px}.results-placeholder[hidden]{display:none}.placeholder-mark{width:54px;height:54px;margin:0 auto 16px;border:1px solid #3a4560;border-radius:15px;display:grid;place-items:center;color:#9caeff;background:#151d2c;font-size:22px}.results-placeholder h3{margin:0 0 8px;font-size:16px}.results-placeholder p{max-width:340px;margin:0;color:#8f9bb0;font-size:13px;line-height:1.6}.results-shell{margin-top:0}.results-shell[hidden]{display:none}.results-frame{display:block;width:100%;height:min(72vh,1000px);min-height:480px;border:1px solid #30394b;border-radius:10px;background:#0d0e12}@media(max-width:900px){main{padding:24px}.workspace{grid-template-columns:1fr}.results-panel{min-height:420px}}@media(max-width:560px){main{padding:16px}.app-header{align-items:flex-start}.privacy-chip{font-size:10px;padding:7px 9px}.control-panel,.results-panel{padding:16px}.actions{grid-template-columns:1fr}.results-toolbar{align-items:flex-start;flex-direction:column}.results-frame{min-height:360px;height:65vh}}
   </style>
 </head>
 <body>
 <main>
-  <div class="eyebrow">Local-first desktop</div>
-  <h1>VibeSorter</h1>
-  <p>Analyze and browse your image library without sending source images to a cloud service.</p>
-
-  <div class="actions">
-    <button id="choose" class="primary" disabled>Choose image folder</button>
-    <button id="analyze" disabled>Analyze folder</button>
-    <button id="cancel" class="danger hidden">Cancel analysis</button>
-    <button id="browse" class="hidden">Browse results</button>
-  </div>
-
-  <div id="path" class="path">No folder selected.</div>
-  <div id="status" class="status" role="status" aria-live="polite">Ready.</div>
-  <section id="results-shell" class="results-shell" hidden aria-label="Analysis results">
-    <div class="results-toolbar">
-      <strong>Local analysis results</strong>
-      <button id="hide-results" type="button">Hide results</button>
-    </div>
-    <iframe id="results-frame" class="results-frame" title="VibeSorter image results" referrerpolicy="no-referrer"></iframe>
-  </section>
-  <p class="privacy"><strong>Privacy:</strong> images and analysis stay on this device. VibeSorter does not upload your library to a third-party AI service.</p>
-</main>
+<header class="app-header"><div class="brand-mark" aria-hidden="true">VS</div><div><div class="eyebrow">Local-first image organizer</div><h1>VibeSorter</h1><p>Understand and organize your image library. Your files stay on this device.</p></div><div class="privacy-chip">● Local processing</div></header>
+<div class="workspace">
+<aside class="control-panel" aria-label="Library analysis controls"><div class="section-label">01 / Library</div><div><p class="panel-kicker">Source folder</p><div id="path" class="path">No folder selected.</div></div>
+<div class="actions"><button id="choose" class="primary" disabled>Choose folder</button><button id="analyze" disabled>Analyze library</button><button id="cancel" class="danger hidden">Cancel analysis</button></div>
+<div class="section-label">02 / Analysis</div><div class="progress-card"><div class="progress-meta"><span id="progress-label">Ready to analyze</span><span id="progress-value">—</span></div><progress id="progress-meter" max="100" value="0" aria-label="Analysis progress"></progress></div>
+<div id="status" class="status" role="status" aria-live="polite">Ready. Choose an image folder to begin.</div><p class="privacy"><strong>Privacy by design.</strong> Classification and personal corrections are stored locally. Source images are not uploaded to a cloud AI service.</p></aside>
+<section class="results-panel" aria-label="Image library results"><div class="results-toolbar"><div><div class="panel-kicker">03 / Explore</div><h2>Your visual library</h2><p>Browse classifications, inspect evidence and refine your local preferences.</p></div><button id="browse" class="hidden" type="button">Browse results</button></div>
+<div id="results-placeholder" class="results-placeholder"><div><div class="placeholder-mark" aria-hidden="true">▦</div><h3>Your library will appear here</h3><p>Choose a folder and run an analysis. Your indexed images and filters will become available in this workspace.</p></div></div>
+<section id="results-shell" class="results-shell" hidden aria-label="Analysis results"><div class="results-toolbar"><strong>Local analysis results</strong><button id="hide-results" type="button">Hide results</button></div><iframe id="results-frame" class="results-frame" title="VibeSorter image results" referrerpolicy="no-referrer"></iframe></section></section></div></main>
 
 <script src="progress.js"></script>
 <script>
@@ -74,6 +44,10 @@ const status = document.getElementById("status");
 const browse = document.getElementById("browse");
 const resultsShell = document.getElementById("results-shell");
 const resultsFrame = document.getElementById("results-frame");
+const resultsPlaceholder = document.getElementById("results-placeholder");
+const progressLabel = document.getElementById("progress-label");
+const progressValue = document.getElementById("progress-value");
+const progressMeter = document.getElementById("progress-meter");
 const hideResults = document.getElementById("hide-results");
 const appMain = document.querySelector("main");
 
@@ -81,7 +55,7 @@ function setStatus(message){ status.textContent = message; }
 
 function setResultsVisible(visible){
   resultsShell.hidden = !visible;
-  appMain.classList.toggle("results-open", visible);
+  resultsPlaceholder.hidden = visible;
   browse.textContent = visible ? "Hide results" : "Browse results";
   if (visible && browserUrl) {
     // Reload each time so the view sees the latest completed local index.
@@ -96,13 +70,22 @@ function handleProgressLine(line){
   catch { console.debug("VibeSorter backend output:", line); return; }
   if (result.type !== "progress") return;
   if (result.phase === "scan") {
+    progressLabel.textContent = "Scanning library";
+    progressValue.textContent = `${result.total ?? 0} images`;
+    progressMeter.value = 0;
     setStatus(`Scanning folder… ${result.total ?? 0} image(s) found.`);
   } else if (result.phase === "analyze") {
     const completed = result.completed ?? 0;
     const total = result.total ?? 0;
     const suffix = total ? ` ${completed}/${total}` : "";
+    progressLabel.textContent = "Analyzing images";
+    progressValue.textContent = total ? `${completed}/${total}` : "In progress";
+    progressMeter.value = total ? Math.min(100, Math.round((completed / total) * 100)) : 0;
     setStatus(`Analyzing locally…${suffix}`);
   } else if (result.phase === "complete") {
+    progressLabel.textContent = "Analysis complete";
+    progressValue.textContent = "100%";
+    progressMeter.value = 100;
     setStatus(`Analysis complete. Analyzed: ${result.analyzed ?? 0} · Reused: ${result.reused ?? 0} · Skipped: ${result.skipped ?? 0}`);
   }
 }
@@ -110,6 +93,9 @@ function handleProgressLine(line){
 function setRunning(running){
   analysisRunning = running;
   if (running) {
+    progressLabel.textContent = "Preparing analysis";
+    progressValue.textContent = "Starting";
+    progressMeter.value = 0;
     browse.classList.add("hidden");
     setResultsVisible(false);
   }
@@ -130,6 +116,8 @@ hideResults.addEventListener("click", () => setResultsVisible(false));
 const listenersReady = Promise.all([
   listen("analysis-output", (event) => progressParser.push(String(event.payload ?? ""))),
   listen("analysis-diagnostic", (event) => console.warn("VibeSorter analysis diagnostic:", event.payload)),
+  listen("backend-error", (event) => setStatus("Local browser backend error: " + event.payload)),
+  listen("backend-exited", (event) => setStatus("Local browser backend stopped" + (event.payload ? " (exit code " + event.payload + ")." : "."))),
   listen("analysis-error", (event) => {
     setStatus("Analysis error:\n" + event.payload);
     setRunning(false);
@@ -179,6 +167,7 @@ analyze.addEventListener("click", async () => {
 
   try {
     browserUrl = await invoke("start_backend", { folder, port: 0 });
+    setStatus("Local results browser is ready. Starting image analysis…");
     await invoke("index_folder", { folder });
     setStatus("Analyzing locally… You can cancel safely at any time.");
   } catch (error) {
