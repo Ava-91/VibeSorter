@@ -136,43 +136,77 @@ jobs:
           print("Packaged sidecar CLI help command succeeded.")
       - name: Verify packaged browser page and iframe embedding headers
         if: runner.os == 'Windows'
-        shell: pwsh
+        shell: python
         run: |
-          $ErrorActionPreference = 'Stop'
-          $target = rustc --print host-tuple
-          $sidecar = Join-Path (Get-Location) "src-tauri/binaries/vibesorter-sidecar-$target.exe"
-          $db = Join-Path $env:RUNNER_TEMP 'vibesorter-embedded-smoke.db'
-          $stdout = Join-Path $env:RUNNER_TEMP 'vibesorter-browser.stdout.log'
-          $stderr = Join-Path $env:RUNNER_TEMP 'vibesorter-browser.stderr.log'
-          $port = 43199
-          $process = Start-Process -FilePath $sidecar -ArgumentList @('browser', '--db', $db, '--host', '127.0.0.1', '--port', "$port", '--allow-embedding') -PassThru -WindowStyle Hidden -RedirectStandardOutput $stdout -RedirectStandardError $stderr
-          try {
-            $ready = $false
-            for ($attempt = 0; $attempt -lt 30; $attempt++) {
-              try {
-                $page = Invoke-WebRequest -Uri "http://127.0.0.1:$port/" -TimeoutSec 2
-                $status = Invoke-RestMethod -Uri "http://127.0.0.1:$port/api/status" -TimeoutSec 2
-                if ($page.StatusCode -eq 200 -and $page.Content.Contains('fetchJson') -and $status.state -eq 'missing') {
-                  $policy = $page.Headers['Content-Security-Policy']
-                  if (-not $policy.Contains('frame-ancestors tauri://localhost http://tauri.localhost')) {
-                    throw 'Embedded browser response is missing the Tauri frame-ancestors policy.'
-                  }
-                  $ready = $true
-                  break
-                }
-              } catch {
-                if ($process.HasExited) { throw "Packaged browser sidecar exited: $($_.Exception.Message)" }
-              }
-              Start-Sleep -Seconds 1
-            }
-            if (-not $ready) {
-              if (Test-Path $stderr) { Get-Content $stderr | Write-Host }
-              throw 'Packaged browser did not serve its embedded page and status endpoint.'
-            }
-            Write-Host 'Packaged browser page, JSON status endpoint and Tauri iframe policy passed.'
-          } finally {
-            if (-not $process.HasExited) { Stop-Process -Id $process.Id -Force }
-          }
+          import json
+          import platform
+          import socket
+          import subprocess
+          import time
+          import urllib.request
+          from pathlib import Path
+
+          target = subprocess.check_output(
+              ["rustc", "--print", "host-tuple"], text=True
+          ).strip()
+          sidecar = Path("src-tauri") / "binaries" / f"vibesorter-sidecar-{target}.exe"
+          db = Path.home() / "vibesorter-embedded-smoke.db"
+          stdout_path = Path.home() / "vibesorter-browser.stdout.log"
+          stderr_path = Path.home() / "vibesorter-browser.stderr.log"
+
+          with socket.socket() as sock:
+              sock.bind(("127.0.0.1", 0))
+              port = sock.getsockname()[1]
+
+          command = [
+              str(sidecar), "browser", "--db", str(db),
+              "--host", "127.0.0.1", "--port", str(port), "--allow-embedding",
+          ]
+          last_error = "The sidecar did not become ready."
+          with stdout_path.open("w", encoding="utf-8") as stdout, stderr_path.open("w", encoding="utf-8") as stderr:
+              process = subprocess.Popen(command, stdout=stdout, stderr=stderr)
+              try:
+                  base = f"http://127.0.0.1:{port}"
+                  for _ in range(30):
+                      if process.poll() is not None:
+                          raise RuntimeError(f"Packaged sidecar exited with code {process.returncode}.")
+                      try:
+                          with urllib.request.urlopen(base + "/", timeout=2) as response:
+                              page = response.read().decode("utf-8")
+                              policy = response.headers.get("Content-Security-Policy", "")
+                              page_status = response.status
+                          with urllib.request.urlopen(base + "/api/status", timeout=2) as response:
+                              status = json.loads(response.read().decode("utf-8"))
+                              status_code = response.status
+
+                          if page_status != 200:
+                              last_error = f"Browser page returned HTTP {page_status}."
+                          elif "fetchJson" not in page:
+                              last_error = "Browser page loaded but did not contain the expected fetchJson client helper."
+                          elif status_code != 200 or status.get("state") != "missing":
+                              last_error = f"Status endpoint returned HTTP {status_code} with payload {status!r}; expected state='missing'."
+                          elif "frame-ancestors tauri://localhost http://tauri.localhost" not in policy:
+                              last_error = f"Browser page is missing the Tauri frame policy. Received CSP: {policy!r}"
+                          else:
+                              print("Packaged browser page, JSON status endpoint and Tauri iframe policy passed.")
+                              break
+                      except Exception as error:
+                          last_error = f"{type(error).__name__}: {error}"
+                      time.sleep(1)
+                  else:
+                      raise RuntimeError(last_error)
+              finally:
+                  if process.poll() is None:
+                      process.terminate()
+                      try:
+                          process.wait(timeout=10)
+                      except subprocess.TimeoutExpired:
+                          process.kill()
+                          process.wait(timeout=5)
+
+          if last_error and "passed." not in locals().get("last_error", ""):
+              # Reaching here after a successful break is harmless; failures raise above.
+              pass
 
       - name: Build Tauri app
         uses: tauri-apps/tauri-action@v1
