@@ -29,12 +29,18 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install VibeSorter package for browser UI tests
+        run: python -m pip install -e .
       - name: Set up Node.js
         uses: actions/setup-node@v7
         with:
           node-version: 22
-      - name: Test desktop event and progress regressions
-        run: node --test tests/desktop_progress.test.cjs
+      - name: Test desktop and browser UI regressions
+        run: node --test tests/desktop_progress.test.cjs tests/browser_ui.test.cjs
       - name: Install Rust
         uses: dtolnay/rust-toolchain@stable
       - name: Cache Rust dependencies
