@@ -51,9 +51,9 @@ async fn wait_for_health(port: u16, timeout: Duration) -> bool {
                             if let Ok(mut page_stream) = tokio::net::TcpStream::connect(("127.0.0.1", port)).await {
                                 let page_request = b"GET / HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n";
                                 if page_stream.write_all(page_request).await.is_ok() {
-                                    let mut page = [0u8; 8192];
-                                    if let Ok(page_length) = page_stream.read(&mut page).await {
-                                        let page_text = String::from_utf8_lossy(&page[..page_length]);
+                                    let mut page = Vec::new();
+                                    if page_stream.read_to_end(&mut page).await.is_ok() {
+                                        let page_text = String::from_utf8_lossy(&page);
                                         if (page_text.starts_with("HTTP/1.1 200") || page_text.starts_with("HTTP/1.0 200"))
                                             && page_text.contains("VibeSorter Browser")
                                             && page_text.contains("fetchJson")
