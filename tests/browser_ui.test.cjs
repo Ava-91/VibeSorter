@@ -51,7 +51,7 @@ function createHarness() {
     }
     addEventListener(name, callback) { this.handlers[name] = callback; }
     insertAdjacentHTML(_position, html) { this.inserted.push(html); }
-    querySelectorAll() { return []; }
+    querySelectorAll(selector) { return this.id === "modal" && selector.startsWith("button") ? [get("close"), get("corrected-label")] : []; }
     querySelector(selector) {
       if (this.id === "modal" && selector === ".dialog") return get("dialog");
       return null;
@@ -157,6 +157,7 @@ test("browser search, details, correction saving and preferences execute end to 
   harness.document.activeElement = card;
   await harness.context.openDetail("/fixture/photo.png");
   assert.equal(harness.get("modal").hidden, false);
+  assert.ok(harness.html.includes("aria-labelledby"));
   assert.ok(harness.get("detail").innerHTML.includes("Mark correct"));
 
   await harness.context.saveCorrection(harness.detailData, "correct");
@@ -169,6 +170,11 @@ test("browser search, details, correction saving and preferences execute end to 
 
   const keydown = harness.listeners.keydown;
   assert.equal(typeof keydown, "function");
+  harness.get("close").focus();
+  let prevented = false;
+  keydown({ key: "Tab", shiftKey: true, preventDefault() { prevented = true; } });
+  assert.equal(prevented, true, "Shift+Tab at the first control must wrap focus to the last control");
+  assert.equal(harness.document.activeElement, harness.get("corrected-label"));
   keydown({ key: "Escape", preventDefault() {} });
   assert.equal(harness.get("modal").hidden, true);
   assert.equal(harness.document.activeElement, card, "closing the dialog restores focus to the invoking card");
