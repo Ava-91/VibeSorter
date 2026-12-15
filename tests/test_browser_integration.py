@@ -144,3 +144,39 @@ def test_browser_personal_corrections_are_local_persistent_undoable_and_clearabl
         server.server_close()
         thread.join(timeout=3)
         assert not thread.is_alive()
+
+
+
+def test_desktop_embedded_browser_contract_is_served_by_local_backend(tmp_path: Path):
+    """The same root page used by the Tauri iframe must expose its browser API."""
+    db = tmp_path / "analysis.db"
+    with sqlite3.connect(db) as conn:
+        conn.execute("CREATE TABLE images (path TEXT PRIMARY KEY, size INTEGER, mtime_ns INTEGER, features TEXT, scores TEXT)")
+        conn.commit()
+
+    server = ThreadingHTTPServer(("127.0.0.1", 0), create_app(db, allow_embedding=True))
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    base = f"http://127.0.0.1:{server.server_address[1]}"
+    try:
+        with urlopen(base + "/", timeout=3) as response:
+            page = response.read().decode("utf-8")
+            assert response.status == 200
+            assert "VibeSorter Browser" in page
+            assert "fetchJson" in page
+            assert 'id=\'detail-title\'' in page
+            assert 'aria-modal=\'true\'' in page
+            assert "api/images" in page
+
+            policy = response.headers["Content-Security-Policy"]
+            assert "frame-ancestors tauri://localhost http://tauri.localhost" in policy
+            assert response.headers["Cross-Origin-Resource-Policy"] == "cross-origin"
+
+        with urlopen(base + "/api/status", timeout=3) as response:
+            status = json.load(response)
+        assert status["state"] == "empty"
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=3)
+        assert not thread.is_alive()

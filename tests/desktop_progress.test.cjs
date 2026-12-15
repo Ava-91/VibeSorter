@@ -109,7 +109,8 @@ test("desktop shell event lifecycle keeps existing results reachable", async () 
 
   const elements = Object.fromEntries([
     "choose", "analyze", "cancel", "path", "status", "browse",
-    "results-shell", "results-frame", "hide-results",
+    "results-shell", "results-frame", "hide-results", "results-placeholder",
+    "progress-label", "progress-value", "progress-meter",
   ].map((id) => [id, makeElement(id, id === "cancel" || id === "browse")]));
   const main = makeElement("main");
   const eventHandlers = {};
