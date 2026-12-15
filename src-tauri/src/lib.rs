@@ -46,8 +46,23 @@ async fn wait_for_health(port: u16, timeout: Duration) -> bool {
                     let mut response = [0u8; 256];
                     if let Ok(length) = stream.read(&mut response).await {
                         let status = String::from_utf8_lossy(&response[..length]);
-                        if status.starts_with("HTTP/1.1 200") || status.starts_with("HTTP/1.0 200") {
-                            return true;
+                        let api_ready = status.starts_with("HTTP/1.1 200") || status.starts_with("HTTP/1.0 200");
+                        if api_ready {
+                            if let Ok(mut page_stream) = tokio::net::TcpStream::connect(("127.0.0.1", port)).await {
+                                let page_request = b"GET / HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n";
+                                if page_stream.write_all(page_request).await.is_ok() {
+                                    let mut page = [0u8; 8192];
+                                    if let Ok(page_length) = page_stream.read(&mut page).await {
+                                        let page_text = String::from_utf8_lossy(&page[..page_length]);
+                                        if (page_text.starts_with("HTTP/1.1 200") || page_text.starts_with("HTTP/1.0 200"))
+                                            && page_text.contains("VibeSorter Browser")
+                                            && page_text.contains("fetchJson")
+                                        {
+                                            return true;
+                                        }
+                                    }
+                                }
+                            }
                         }
                     }
                 }
