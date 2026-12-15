@@ -116,7 +116,6 @@ jobs:
       - name: Smoke-test packaged sidecar CLI
         shell: python
         run: |
-          import platform
           import subprocess
           from pathlib import Path
 
@@ -203,10 +202,6 @@ jobs:
                       except subprocess.TimeoutExpired:
                           process.kill()
                           process.wait(timeout=5)
-
-          if last_error and "passed." not in locals().get("last_error", ""):
-              # Reaching here after a successful break is harmless; failures raise above.
-              pass
 
       - name: Build Tauri app
         uses: tauri-apps/tauri-action@v1
